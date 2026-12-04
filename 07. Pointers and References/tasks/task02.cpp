@@ -44,7 +44,7 @@ int* findMax(int* arr, unsigned size){
     return max;
 }
 
-void swap (int* arr, int* min, int* max){
+void swap (int* min, int* max){
     int temp = *min;
     *min = *max;
     *max = temp;
@@ -58,7 +58,7 @@ int main() {
     getArr(arr, size);
     int* min = findMin(arr, size); 
     int* max = findMax(arr, size);   
-    swap(arr, min, max);
+    swap(min, max);
     std::cout<<"\n";
     printArr(arr, size);
 }
