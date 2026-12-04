@@ -2,7 +2,7 @@
 
 const unsigned MAX_SIZE = 1024;
 
-int getSize(char*  arr){
+int getSize(const char*  arr){
     unsigned cnt = 0; 
     while (*arr!='\0'){
         cnt++;
@@ -10,14 +10,14 @@ int getSize(char*  arr){
     }
     return cnt;
 }
-bool isSub(char* first, char* second) {
+bool isSub(const char* first, const char* second) {
     unsigned n = getSize(second);
     if (n == 0) return true;
 
     while (*first != '\0') {
         bool check = true;
         for (unsigned i = 0; i < n; ++i) {
-            if (*first !='\0' || *(i + first) != *(i + second)) {
+            if (first[i] == '\0' || first[i] != second[i]) {
                 check = false;
                 break;
             }
@@ -29,6 +29,7 @@ bool isSub(char* first, char* second) {
     }
     return false;
 }
+
 
 
 int main() {
