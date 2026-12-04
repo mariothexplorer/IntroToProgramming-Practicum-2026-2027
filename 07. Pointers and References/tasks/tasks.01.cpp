@@ -1,8 +1,12 @@
+
 #include <iostream>
 
 const int MAX_SIZE = 1025;
 
 void makeLower(char* str) {
+    if(str == nullptr){
+        return;
+    }
     while (*str != '\0') {
         if (*str >= 'A' && *str <= 'Z') {
             *str = *str + 'a' - 'A';       
@@ -11,11 +15,12 @@ void makeLower(char* str) {
     }
 }
 
-bool isLetter(char c) {
+bool isLetter(const char c) {
     return (c >= 'a' && c <= 'z');
 }
 
 bool isPol(char* left, char* right) {
+    
     while (*right != '\0') {
         right++;
     }
