@@ -1,103 +1,88 @@
 #include <iostream>
 
-const unsigned MAX_SIZE = 1025; // 1024 символа + '\0'
+const unsigned MAX_SIZE = 1025;          // 1024 символа + '\0'
+const unsigned MAX_RESULT_SIZE = 4096;
 
-char toLower(char c)
-{
-    if (c >= 'A' && c <= 'Z')
-        return c - 'A' + 'a';
-
-    return c;
-}
-
-bool isWordChar(char c)
-{
-    return c != ' ' && c != '\0';
-}
-
-const char* skipSpaces(const char* str)
-{
-    while (*str == ' ')
-        str++;
-
-    return str;
-}
-
-unsigned wordLength(const char* word)
+unsigned myStrlen(const char* str)
 {
     unsigned len = 0;
-    while (isWordChar(*(word + len)))
+    while (*str)
+    {
         len++;
-
+        str++;
+    }
     return len;
 }
 
-bool sameWord(const char* a, const char* b)
+bool startsWith(const char* text, const char* pattern)
 {
-    while (isWordChar(*a) && isWordChar(*b))
+    while (*pattern)
     {
-        if (toLower(*a) != toLower(*b))
+        if (*text != *pattern)
             return false;
 
-        a++;
-        b++;
+        text++;
+        pattern++;
     }
-    return !isWordChar(*a) && !isWordChar(*b);
+    return true;
 }
 
-unsigned countOccurrences(const char* str, const char* word)
+const char* myStrstr(const char* text, const char* pattern)
 {
-    unsigned count = 0;
-    str = skipSpaces(str);
+    if (!*pattern)
+        return nullptr;
 
-    while (*str)
+    while (*text)
     {
-        if (sameWord(str, word))
-            count++;
+        if (startsWith(text, pattern))
+            return text;
 
-        str += wordLength(str);
-        str = skipSpaces(str);
+        text++;
     }
-    return count;
+    return nullptr;
 }
 
-const char* mostFrequentWord(const char* str)
+char* copyPart(char* dest, const char* from, const char* to)
 {
-    const char* best = nullptr;
-    unsigned bestCount = 0;
-    const char* current = skipSpaces(str);
-
-    while (*current)
+    while (from < to)
     {
-        unsigned count = countOccurrences(str, current);
-        if (count > bestCount)
-        {
-            bestCount = count;
-            best = current;
-        }
-
-        current += wordLength(current);
-        current = skipSpaces(current);
+        *dest = *from;
+        dest++;
+        from++;
     }
-    return best;
+    return dest;
 }
 
-void printWord(const char* word)
+void replaceAll(const char* text, const char* pattern, const char* replacement, char* result)
 {
-    while (isWordChar(*word))
+    unsigned patternLen = myStrlen(pattern);
+    unsigned replacementLen = myStrlen(replacement);
+
+    const char* found = myStrstr(text, pattern);
+    while (found)
     {
-        std::cout << toLower(*word);
-        word++;
+        result = copyPart(result, text, found);
+        result = copyPart(result, replacement, replacement + replacementLen);
+
+        text = found + patternLen;
+        found = myStrstr(text, pattern);
     }
-    std::cout << std::endl;
+
+    result = copyPart(result, text, text + myStrlen(text));
+    *result = '\0';
 }
 
 int main()
 {
-    char str[MAX_SIZE];
-    std::cin.getline(str, MAX_SIZE);
+    char text[MAX_SIZE];
+    char pattern[MAX_SIZE];
+    char replacement[MAX_SIZE];
+    char result[MAX_RESULT_SIZE];
 
-    const char* word = mostFrequentWord(str);
-    if (word)
-        printWord(word);
+    std::cin.getline(text, MAX_SIZE);
+    std::cin.getline(pattern, MAX_SIZE);
+    std::cin.getline(replacement, MAX_SIZE);
+
+    replaceAll(text, pattern, replacement, result);
+    std::cout << result << std::endl;
 }

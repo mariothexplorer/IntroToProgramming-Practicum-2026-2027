@@ -1,88 +1,50 @@
 #include <iostream>
 
-const unsigned MAX_SIZE = 1025;          // 1024 символа + '\0'
-const unsigned MAX_RESULT_SIZE = 4096;
+const unsigned MAX_SIZE = 1025; // 1024 символа + '\0'
 
-unsigned myStrlen(const char* str)
+bool isLowercase(char c)
 {
-    unsigned len = 0;
-    while (*str)
-    {
-        len++;
-        str++;
-    }
-    return len;
+    return c >= 'a' && c <= 'z';
 }
 
-bool startsWith(const char* text, const char* pattern)
+bool isUppercase(char c)
 {
-    while (*pattern)
-    {
-        if (*text != *pattern)
-            return false;
-
-        text++;
-        pattern++;
-    }
-    return true;
+    return c >= 'A' && c <= 'Z';
 }
 
-const char* myStrstr(const char* text, const char* pattern)
+char shift(char c, int offset)
 {
-    if (!*pattern)
-        return nullptr;
+    char base = isUppercase(c) ? 'A' : 'a';
+    return base + ((c - base + offset) % 26 + 26) % 26;
+}
+
+void vigenere(char* text, const char* key)
+{
+    const char* k = key;
 
     while (*text)
     {
-        if (startsWith(text, pattern))
-            return text;
+        if (isLowercase(*text) || isUppercase(*text))
+        {
+            int offset = *k - 'a';
+            *text = shift(*text, offset);
 
+            k++;
+            if (!*k)
+                k = key;
+        }
         text++;
     }
-    return nullptr;
-}
-
-char* copyPart(char* dest, const char* from, const char* to)
-{
-    while (from < to)
-    {
-        *dest = *from;
-        dest++;
-        from++;
-    }
-    return dest;
-}
-
-void replaceAll(const char* text, const char* pattern, const char* replacement, char* result)
-{
-    unsigned patternLen = myStrlen(pattern);
-    unsigned replacementLen = myStrlen(replacement);
-
-    const char* found = myStrstr(text, pattern);
-    while (found)
-    {
-        result = copyPart(result, text, found);
-        result = copyPart(result, replacement, replacement + replacementLen);
-
-        text = found + patternLen;
-        found = myStrstr(text, pattern);
-    }
-
-    result = copyPart(result, text, text + myStrlen(text));
-    *result = '\0';
 }
 
 int main()
 {
     char text[MAX_SIZE];
-    char pattern[MAX_SIZE];
-    char replacement[MAX_SIZE];
-    char result[MAX_RESULT_SIZE];
+    char key[MAX_SIZE];
 
     std::cin.getline(text, MAX_SIZE);
-    std::cin.getline(pattern, MAX_SIZE);
-    std::cin.getline(replacement, MAX_SIZE);
+    std::cin.getline(key, MAX_SIZE);
 
-    replaceAll(text, pattern, replacement, result);
-    std::cout << result << std::endl;
+    vigenere(text, key);
+    std::cout << text << std::endl;
 }
